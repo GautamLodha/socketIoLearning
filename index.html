@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Socket.IO Live Poll</title>
+</head>
+<body>
+  <h1>Socket.IO Live Voting Poll</h1>
+
+  <h2>Online Users: <span id="online">0</span></h2>
+
+  <hr>
+
+  <h2>Typing Indicator</h2>
+  <input id="messageInput" placeholder="Type something..." />
+  <p id="typingText"></p>
+  <hr>
+  <h2>Live Poll</h2>
+  <button onclick="vote('react')">React</button>
+  <button onclick="vote('angular')">Angular</button>
+  <button onclick="vote('vue')">Vue</button>
+
+  <h3>Current Standings:</h3>
+  <p>React: <span id="react">0</span></p>
+  <p>Angular: <span id="angular">0</span></p>
+  <p>Vue: <span id="vue">0</span></p>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+
+  <script>
+    console.log("Connecting to backend...");
+    const socket = io("http://localhost:3000");
+
+    socket.on("connect", () => {
+      console.log("✅ Successfully connected to the backend! My Socket ID:", socket.id);
+    });
+
+    socket.on("connect_error", (error) => {
+      console.error("❌ Connection Error:", error.message);
+    });
+
+    socket.on("onlineUsers", (count) => {
+      document.getElementById("online").innerText = count;
+    });
+
+
+
+    let typingTimer;
+    const input = document.getElementById("messageInput");
+    const typingText = document.getElementById("typingText");
+    input.addEventListener("input", () => {
+      socket.emit("typing");
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        socket.emit("stopTyping");
+      }, 1000);
+    });
+    socket.on('showTyping',(typeId)=>{
+      typingText.innerHTML = `${typeId} is typing`
+    })
+    socket.on('hideTyping',()=>{
+      typingText.innerHTML = "";
+    })
+
+
+    function vote(option) {
+      if (typeof socket !== 'undefined' && socket.connected) {
+        socket.emit("vote", option);
+      } else {
+        console.error("Socket is not connected yet!");
+      }
+    }
+
+    socket.on("voteUpdate", (votes) => {
+      document.getElementById("react").innerText = votes.react;
+      document.getElementById("angular").innerText = votes.angular;
+      document.getElementById("vue").innerText = votes.vue;
+    });
+  </script>
+</body>
+</html>

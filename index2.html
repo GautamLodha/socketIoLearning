@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Socket.IO Live Poll</title>
+</head>
+<body>
+  <h1>Socket.IO Live Voting Poll</h1>
+
+  <h2>Online Users: <span id="online">0</span></h2>
+
+  <hr>
+
+  <h2>Typing Indicator</h2>
+  <input id="messageInput" placeholder="Type something..." />
+  <p id="typingText"></p>
+  <hr>
+  <h2>Live Poll</h2>
+  <button onclick="vote('react')">React</button>
+  <button onclick="vote('angular')">Angular</button>
+  <button onclick="vote('vue')">Vue</button>
+
+  <h3>Current Standings:</h3>
+  <p>React: <span id="react">0</span></p>
+  <p>Angular: <span id="angular">0</span></p>
+  <p>Vue: <span id="vue">0</span></p>
+  <h3>Current Standings (Sorted Live):</h3>
+  <ol id="leaderboard-list"></ol>
+
+
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io('http://localhost:3000')
+    socket.on('connect',()=>{
+        console.log(`successfully connected with socket id ${socket.id}`);
+    })
+    socket.on('userJoined',(count)=>{
+        console.log("hi there");
+        document.getElementById('online').innerText = count
+    })
+    function vote(option){
+        socket.emit('voteUpdate',option)
+    }
+    socket.on('updateVoteDetails',(votes)=>{
+        // document.getElementById('react').innerText = votes.react;
+        // document.getElementById('angular').innerText = votes.angular;
+        // document.getElementById('vue').innerText = votes.vue;
+        const listContainer = document.getElementById("leaderboard-list");
+        listContainer.innerHTML = ""; 
+        votes.forEach((item) => {
+        const li = document.createElement("li");
+          li.innerHTML = `<strong>${item.value.toUpperCase()}</strong>: ${item.score} votes`;
+          listContainer.appendChild(li);
+        });
+    })
+  </script>
+
+</body>
+</html>

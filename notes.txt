@@ -1,0 +1,6 @@
+flow->
+  client emits to sever then sever tells everyone that this client is doing something
+
+
+io.emit -> to all users
+socket.on -> listening for a user
